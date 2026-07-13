@@ -1,0 +1,2246 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Puzzle Art - Free Online Jigsaw Puzzle Game with Daily Random Images</title>
+
+<meta name="title" content="Puzzle Art - Free Online Jigsaw Puzzle Game with Daily Random Images">
+<meta name="description" content="Play Puzzle Art, a free online jigsaw puzzle game with beautiful random images, relaxing gameplay, rotating puzzle pieces, day and night themes, and endless levels powered by Picsum Photos. No download required.">
+<meta name="keywords" content="jigsaw puzzle game, online puzzle game, free puzzle game, picture puzzle, puzzle art game, mobile puzzle game, browser puzzle game, image puzzle game, casual puzzle game, relaxing puzzle game, puzzle website, photo puzzle game, daily puzzle game, random image puzzle, picsum puzzle, jigsaw art, puzzle pieces game, rotate puzzle pieces, free online jigsaw, html5 puzzle game, mobile web game, touch puzzle game, endless puzzle game, family puzzle game, brain game, puzzle challenge, image matching game">
+<meta name="author" content="Puzzle Art">
+<meta name="robots" content="index, follow">
+<meta name="language" content="English">
+<meta name="revisit-after" content="7 days">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="Puzzle Art - Free Online Jigsaw Puzzle Game">
+<meta property="og:description" content="Enjoy unlimited jigsaw puzzles using beautiful random images. Relax with endless levels, rotating pieces mode, and automatic day and night themes.">
+<meta property="og:image" content="/icon.png">
+<meta property="og:url" content="https://rakeshid03.github.io/puzzleart/">
+<meta property="og:site_name" content="Puzzle Art">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+  <style>
+    /* ===== Theme Variables ===== */
+    :root {
+      --text: #ffffff;
+      --text-dim: rgba(255, 255, 255, 0.75);
+      --accent: #ffd93d;
+      --accent-2: #ff7e3d;
+      --success: #4ade80;
+      --danger: #ff5b6b;
+      --card-bg: rgba(255, 255, 255, 0.18);
+      --card-border: rgba(255, 255, 255, 0.35);
+      --slot-bg: rgba(0, 30, 80, 0.25);
+      --slot-border: rgba(255, 255, 255, 0.35);
+      --piece-border: rgba(255, 255, 255, 0.45);
+      --shadow: 0 4px 14px rgba(0, 40, 100, 0.15);
+      --shadow-strong: 0 8px 24px rgba(0, 40, 100, 0.2);
+      --glow: 0 0 0 transparent;
+    }
+    
+    [data-theme="day"] {
+      --text: #ffffff;
+      --text-dim: rgba(255, 255, 255, 0.78);
+      --card-bg: rgba(255, 255, 255, 0.2);
+      --card-border: rgba(255, 255, 255, 0.4);
+      --slot-bg: rgba(0, 30, 80, 0.22);
+      --slot-border: rgba(255, 255, 255, 0.35);
+      --piece-border: rgba(255, 255, 255, 0.5);
+      --shadow: 0 4px 14px rgba(0, 40, 100, 0.14);
+      --shadow-strong: 0 8px 24px rgba(0, 40, 100, 0.18);
+      --glow: 0 0 0 transparent;
+    }
+    
+    [data-theme="night"] {
+      --text: #e8f0ff;
+      --text-dim: rgba(232, 240, 255, 0.6);
+      --card-bg: rgba(255, 255, 255, 0.08);
+      --card-border: rgba(255, 255, 255, 0.15);
+      --slot-bg: rgba(0, 0, 0, 0.35);
+      --slot-border: rgba(255, 255, 255, 0.15);
+      --piece-border: rgba(255, 255, 255, 0.25);
+      --shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+      --shadow-strong: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --glow: 0 0 16px rgba(79, 172, 254, 0.12);
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+    }
+    
+    body {
+      font-family: 'Fredoka', system-ui, sans-serif;
+      color: var(--text);
+      user-select: none;
+      -webkit-user-select: none;
+      position: relative;
+      transition: color 0.4s ease;
+    }
+    
+    /* ===== Background Layers ===== */
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      transition: opacity 0.5s ease;
+      overflow: hidden;
+    }
+    
+    .bg-day {
+      background: linear-gradient(160deg, #6cb8ff 0%, #2c8eff 45%, #0058c4 100%);
+      opacity: 1;
+    }
+    
+    [data-theme="night"] .bg-day {
+      opacity: 0;
+    }
+    
+    .bg-night {
+      background: linear-gradient(160deg, #0a1f3d 0%, #0d2855 45%, #051529 100%);
+      opacity: 0;
+    }
+    
+    [data-theme="night"] .bg-night {
+      opacity: 1;
+    }
+    
+    .bg-day::after {
+      content: '';
+      position: absolute;
+      top: -120px;
+      right: -80px;
+      width: 350px;
+      height: 350px;
+      background: radial-gradient(circle, rgba(255, 240, 180, 0.35) 0%, transparent 65%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    
+    .bg-night::after {
+      content: '';
+      position: absolute;
+      top: 40px;
+      right: 30px;
+      width: 120px;
+      height: 120px;
+      background: radial-gradient(circle, rgba(200, 220, 255, 0.18) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    
+    .clouds {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 50%;
+      filter: blur(25px);
+      animation: drift linear infinite;
+    }
+    
+    @keyframes drift {
+      from {
+        transform: translateX(-300px);
+      }
+      
+      to {
+        transform: translateX(calc(100vw + 300px));
+      }
+    }
+    
+    .stars {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    
+    .star {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle ease-in-out infinite;
+      box-shadow: 0 0 4px rgba(255, 255, 255, 0.6);
+    }
+    
+    @keyframes twinkle {
+      
+      0%,
+      100% {
+        opacity: 0.25;
+        transform: scale(0.8);
+      }
+      
+      50% {
+        opacity: 1;
+        transform: scale(1.2);
+      }
+    }
+    
+    .bubble {
+      opacity: 0;
+      position: absolute;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      animation: floatUp linear infinite;
+    }
+    
+    @keyframes floatUp {
+      0% {
+        transform: translateY(110vh) translateX(0) scale(0.5);
+        opacity: 0;
+      }
+      
+      10% {
+        opacity: 0.8;
+      }
+      
+      90% {
+        opacity: 0.8;
+      }
+      
+      100% {
+        transform: translateY(-10vh) translateX(40px) scale(1);
+        opacity: 0;
+      }
+    }
+    
+    /* ===== App Layout ===== */
+    .app {
+      position: relative;
+      z-index: 1;
+      max-width: 620px;
+      margin: 0 auto;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      gap: 6px;
+    }
+    
+    /* ===== Header ===== */
+    .header {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      box-shadow: var(--shadow), var(--glow);
+      flex-shrink: 0;
+      transition: background 0.4s, border-color 0.4s, box-shadow 0.4s;
+    }
+    
+    .header-left {
+      justify-self: start;
+      display: flex;
+    }
+    
+    .header-right {
+      justify-self: end;
+      display: flex;
+      gap: 5px;
+    }
+    
+    .level-display {
+      justify-self: center;
+      text-align: center;
+    }
+    
+    .level-label {
+      font-size: 9px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      font-weight: 700;
+      font-family: 'Nunito', sans-serif;
+    }
+    
+    .level-number {
+      font-size: 26px;
+      font-weight: 900;
+      line-height: 1.05;
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(180deg, #fff 0%, #ffd93d 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.25));
+    }
+    
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.2s;
+      flex-shrink: 0;
+      position: relative;
+    }
+    
+    .icon-btn:active {
+      transform: scale(0.9);
+      background: rgba(255, 255, 255, 0.25);
+    }
+    
+    /* ===== Progress ===== */
+    .progress-section {
+      padding: 8px 14px;
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--card-border);
+      border-radius: 13px;
+      flex-shrink: 0;
+      transition: background 0.4s, border-color 0.4s;
+    }
+    
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+      font-size: 10px;
+      font-weight: 800;
+      font-family: 'Nunito', sans-serif;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+    
+    .progress-value {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--accent);
+      font-family: 'Nunito', sans-serif;
+      text-shadow: 0 0 12px rgba(255, 217, 61, 0.4);
+    }
+    
+    .progress-bar {
+      height: 8px;
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ffd93d, #ff7e3d);
+      border-radius: 8px;
+      transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 0 12px rgba(255, 217, 61, 0.6);
+      position: relative;
+      width: 0%;
+    }
+    
+    .progress-fill::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+      animation: shimmer 2s infinite;
+    }
+    
+    @keyframes shimmer {
+      0% {
+        transform: translateX(-100%);
+      }
+      
+      100% {
+        transform: translateX(100%);
+      }
+    }
+    
+    /* ===== Tray ===== */
+    .tray-container {
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 7px 10px;
+      box-shadow: var(--shadow);
+      flex-shrink: 0;
+      transition: background 0.4s, border-color 0.4s;
+    }
+    
+    .tray-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      padding: 0 2px;
+    }
+    
+    .tray-label {
+      font-size: 9px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      font-weight: 800;
+      font-family: 'Nunito', sans-serif;
+    }
+    
+    .tray-count {
+      font-size: 10px;
+      font-weight: 900;
+      color: var(--accent);
+      font-family: 'Nunito', sans-serif;
+      background: rgba(255, 217, 61, 0.12);
+      padding: 2px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 217, 61, 0.25);
+    }
+    
+    .tray {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 6px 2px;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      min-height: 82px;
+      align-items: center;
+    }
+    
+    .tray::-webkit-scrollbar {
+      height: 3px;
+    }
+    
+    .tray::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 4px;
+    }
+    
+    .tray-piece {
+      flex: 0 0 auto;
+      position: relative;
+      border-radius: 11px;
+      cursor: pointer;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .piece-inner {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      border-radius: 9px;
+      border: 2px solid var(--piece-border);
+      box-shadow: 0 3px 8px rgba(0, 30, 80, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.25s, box-shadow 0.25s;
+      overflow: hidden;
+      will-change: transform;
+      background-color: rgba(0, 0, 0, 0.1);
+    }
+    
+    .piece-inner::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.3) 0%, transparent 40%, transparent 60%, rgba(0, 0, 0, 0.12) 100%);
+      pointer-events: none;
+    }
+    
+    .tray-piece:active {
+      transform: scale(0.92);
+    }
+    
+    .tray-piece.selected {
+      transform: translateY(-5px) scale(1.06);
+    }
+    
+    .tray-piece.selected .piece-inner {
+      border-color: var(--accent);
+      box-shadow: 0 6px 16px rgba(0, 30, 80, 0.2), 0 0 22px rgba(255, 217, 61, 0.5);
+    }
+    
+    [data-theme="night"] .tray-piece .piece-inner {
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3), 0 0 10px rgba(79, 172, 254, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+    
+    [data-theme="night"] .tray-piece.selected .piece-inner {
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4), 0 0 22px rgba(255, 217, 61, 0.45), 0 0 10px rgba(79, 172, 254, 0.15);
+    }
+    
+    .tray-piece.hint-glow .piece-inner {
+      animation: hintPulse 1.2s ease-in-out 2;
+    }
+    
+    @keyframes hintPulse {
+      
+      0%,
+      100% {
+        box-shadow: 0 3px 8px rgba(0, 30, 80, 0.14);
+      }
+      
+      50% {
+        box-shadow: 0 0 26px var(--accent), 0 0 44px var(--accent), 0 3px 8px rgba(0, 30, 80, 0.14);
+      }
+    }
+    
+    .rotation-badge {
+      position: absolute;
+      top: 1px;
+      right: 1px;
+      width: 18px;
+      height: 18px;
+      background: rgba(0, 0, 0, 0.65);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      z-index: 3;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    .rotation-badge svg {
+      width: 11px;
+      height: 11px;
+    }
+    
+    .tray-empty {
+      width: 100%;
+      text-align: center;
+      color: var(--text-dim);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 18px;
+      font-style: italic;
+    }
+    
+    /* ===== Board ===== */
+    .board-wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px;
+      min-height: 0;
+      position: relative;
+      margin: 4px 0;
+    }
+    
+    .board {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      background: linear-gradient(135deg, rgba(0, 30, 80, 0.3), rgba(0, 30, 80, 0.5));
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 5px;
+      box-shadow: var(--shadow-strong), inset 0 2px 8px rgba(0, 0, 0, 0.2);
+      transition: background 0.4s, border-color 0.4s, box-shadow 0.4s;
+    }
+    
+    [data-theme="night"] .board {
+      background: linear-gradient(135deg, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.6));
+      border-color: rgba(255, 255, 255, 0.12);
+      box-shadow: var(--shadow-strong), inset 0 2px 8px rgba(0, 0, 0, 0.3), 0 0 24px rgba(79, 172, 254, 0.08);
+    }
+    
+    .board-grid {
+      display: grid;
+      gap: 2px;
+      position: relative;
+      border-radius: 9px;
+      overflow: hidden;
+      padding: 4px;
+    }
+    
+    .slot {
+      background: var(--slot-bg);
+      border: 1px dashed var(--slot-border);
+      border-radius: 4px;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    
+    .slot.empty {
+      cursor: pointer;
+    }
+    
+    .slot.empty.targetable {
+      background: rgba(255, 217, 61, 0.15);
+      border-color: var(--accent);
+      border-style: solid;
+      animation: targetPulse 1.2s infinite;
+    }
+    
+    .slot.empty.hint-target {
+      background: rgba(74, 222, 128, 0.2);
+      border-color: var(--success);
+      border-style: solid;
+      animation: hintTarget 1s infinite;
+    }
+    
+    @keyframes targetPulse {
+      
+      0%,
+      100% {
+        box-shadow: inset 0 0 0 rgba(255, 217, 61, 0);
+      }
+      
+      50% {
+        box-shadow: inset 0 0 14px rgba(255, 217, 61, 0.5);
+      }
+    }
+    
+    @keyframes hintTarget {
+      
+      0%,
+      100% {
+        box-shadow: inset 0 0 0 rgba(74, 222, 128, 0), 0 0 0 rgba(74, 222, 128, 0);
+      }
+      
+      50% {
+        box-shadow: inset 0 0 18px rgba(74, 222, 128, 0.6), 0 0 18px rgba(74, 222, 128, 0.35);
+      }
+    }
+    
+    .slot.filled {
+      background-size: cover;
+      background-position: center;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-style: solid;
+      animation: snapIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    
+    .slot.filled::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, transparent 30%, transparent 70%, rgba(0, 0, 0, 0.15) 100%);
+      pointer-events: none;
+    }
+    
+    @keyframes snapIn {
+      0% {
+        transform: scale(1.4);
+        opacity: 0;
+        filter: brightness(2);
+      }
+      
+      60% {
+        transform: scale(0.95);
+        opacity: 1;
+        filter: brightness(1.3);
+      }
+      
+      100% {
+        transform: scale(1);
+        opacity: 1;
+        filter: brightness(1);
+      }
+    }
+    
+    .slot.shake {
+      animation: shake 0.5s !important;
+    }
+    
+    @keyframes shake {
+      
+      0%,
+      100% {
+        transform: translateX(0);
+      }
+      
+      15% {
+        transform: translateX(-7px);
+        background: rgba(255, 91, 107, 0.3);
+      }
+      
+      30% {
+        transform: translateX(7px);
+        background: rgba(255, 91, 107, 0.3);
+      }
+      
+      45% {
+        transform: translateX(-5px);
+      }
+      
+      60% {
+        transform: translateX(5px);
+      }
+      
+      75% {
+        transform: translateX(-3px);
+      }
+      
+      90% {
+        transform: translateX(3px);
+      }
+    }
+    
+    /* ===== Loader ===== */
+    .loader {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 12px 28px;
+      gap: 14px;
+      background: rgba(0, 30, 80, 0.65);
+      backdrop-filter: blur(8px);
+      border-radius: 14px;
+      z-index: 10;
+      transition: opacity 0.3s;
+    }
+    
+    [data-theme="night"] .loader {
+      background: rgba(0, 0, 0, 0.65);
+    }
+    
+    .loader.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    
+    .spinner {
+      width: 46px;
+      height: 46px;
+      border: 4px solid rgba(255, 255, 255, 0.12);
+      border-top-color: var(--accent);
+      border-radius: 100%;
+      animation: spin 0.8s linear infinite;
+    }
+    
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+    
+    .loader-text {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      font-family: 'Nunito', sans-serif;
+    }
+    
+    /* ===== Controls ===== */
+    .controls {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    
+    .ctrl-btn {
+      flex: 1;
+      padding: 12px 6px;
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--card-border);
+      border-radius: 13px;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      box-shadow: var(--shadow);
+      font-family: 'Fredoka', sans-serif;
+    }
+    
+    .ctrl-btn:active {
+      transform: scale(0.95) translateY(1px);
+    }
+    
+    .ctrl-btn.primary {
+      background: linear-gradient(135deg, #ff7e3d, #ffd93d);
+      border: none;
+      color: #5a2a00;
+      box-shadow: 0 4px 14px rgba(255, 126, 61, 0.3);
+    }
+    
+    [data-theme="night"] .ctrl-btn {
+      box-shadow: var(--shadow), 0 0 12px rgba(79, 172, 254, 0.06);
+    }
+    
+    /* ===== Modal ===== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 20, 60, 0.55);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    
+    .modal-overlay.active {
+      display: flex;
+      animation: fadeIn 0.3s;
+    }
+    
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+      
+      to {
+        opacity: 1;
+      }
+    }
+    
+    .modal {
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.06));
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 22px;
+      padding: 26px 22px 18px;
+      max-width: 340px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.3);
+      animation: modalIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    
+    [data-theme="night"] .modal {
+      background: linear-gradient(160deg, rgba(30, 50, 90, 0.6), rgba(10, 20, 45, 0.7));
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+    
+    @keyframes modalIn {
+      from {
+        transform: scale(0.8) translateY(20px);
+        opacity: 0;
+      }
+      
+      to {
+        transform: scale(1) translateY(0);
+        opacity: 1;
+      }
+    }
+    
+    .modal-title {
+      font-size: 26px;
+      font-weight: 900;
+      margin-bottom: 4px;
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(180deg, #fff 0%, #ffd93d 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    
+    .modal-sub {
+      color: var(--text-dim);
+      margin-bottom: 18px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    
+    .modal-btn {
+      width: 100%;
+      padding: 13px;
+      border-radius: 13px;
+      border: none;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      margin-bottom: 7px;
+      transition: transform 0.15s;
+      font-family: 'Fredoka', sans-serif;
+      letter-spacing: 0.5px;
+    }
+    
+    .modal-btn:last-child {
+      margin-bottom: 0;
+    }
+    
+    .modal-btn:active {
+      transform: scale(0.96);
+    }
+    
+    .modal-btn.primary {
+      background: linear-gradient(135deg, #ff7e3d, #ffd93d);
+      color: #5a2a00;
+      box-shadow: 0 4px 14px rgba(255, 126, 61, 0.3);
+    }
+    
+    .modal-btn.secondary {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    /* ===== Settings ===== */
+    .settings-section {
+      margin: 14px 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-align: left;
+    }
+    
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .setting-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    
+    .setting-note {
+      font-size: 9px;
+      color: var(--text-dim);
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    
+    .toggle {
+      width: 46px;
+      height: 25px;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 13px;
+      position: relative;
+      cursor: pointer;
+      transition: background 0.3s;
+      flex-shrink: 0;
+    }
+    
+    .toggle.on {
+      background: linear-gradient(135deg, #4ade80, #22c55e);
+    }
+    
+    .toggle::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 19px;
+      height: 19px;
+      background: white;
+      border-radius: 50%;
+      transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+    }
+    
+    .toggle.on::after {
+      transform: translateX(21px);
+    }
+    
+    .toggle.disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    
+    /* ===== Confetti ===== */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 99;
+    }
+    
+    /* ===== Toast ===== */
+    .toast {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-250px);
+      background: rgba(0, 30, 80, 0.92);
+      backdrop-filter: blur(10px);
+      color: #fff;
+      padding: 11px 20px;
+      border-radius: 13px;
+      font-weight: 600;
+      font-size: 12px;
+      z-index: 200;
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+      max-width: 90%;
+      text-align: center;
+    }
+    
+    [data-theme="night"] .toast {
+      background: rgba(10, 25, 55, 0.95);
+    }
+    
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+    
+    /* ===== Transition ===== */
+    .transition-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s;
+      background: linear-gradient(160deg, #6cb8ff 0%, #2c8eff 45%, #0058c4 100%);
+    }
+    
+    [data-theme="night"] .transition-overlay {
+      background: linear-gradient(160deg, #0a1f3d 0%, #0d2855 45%, #051529 100%);
+    }
+    
+    .transition-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    
+    .transition-content {
+      text-align: center;
+    }
+    
+    .transition-content h2 {
+      font-size: 44px;
+      font-weight: 900;
+      margin-bottom: 8px;
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(180deg, #fff 0%, #ffd93d 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.3));
+      animation: levelPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    
+    @keyframes levelPop {
+      from {
+        transform: scale(0);
+        opacity: 0;
+      }
+      
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+    
+    .transition-content p {
+      color: rgba(255, 255, 255, 0.75);
+      font-weight: 600;
+      font-size: 12px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+    
+    .complete-stars {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    
+    .complete-stars svg {
+      width: 36px;
+      height: 36px;
+      fill: var(--accent);
+      filter: drop-shadow(0 4px 8px rgba(255, 217, 61, 0.6));
+      animation: starPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+    }
+    
+    .complete-stars svg:nth-child(1) {
+      animation-delay: 0.1s;
+    }
+    
+    .complete-stars svg:nth-child(2) {
+      animation-delay: 0.25s;
+    }
+    
+    .complete-stars svg:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+    
+    @keyframes starPop {
+      from {
+        transform: scale(0) rotate(-180deg);
+        opacity: 0;
+      }
+      
+      to {
+        transform: scale(1) rotate(0);
+        opacity: 1;
+      }
+    }
+    
+    @media (max-height: 700px) {
+      .level-number {
+        font-size: 23px;
+      }
+      
+      .header {
+        padding: 7px 12px;
+      }
+      
+      .icon-btn {
+        width: 37px;
+        height: 37px;
+      }
+      
+      .ctrl-btn {
+        padding: 10px 5px;
+        font-size: 10px;
+      }
+      
+      .tray {
+        min-height: 74px;
+      }
+      
+      .modal-title {
+        font-size: 22px;
+      }
+      
+      .modal {
+        padding: 22px 18px 14px;
+      }
+    }
+    
+    @media (max-height: 600px) {
+      .progress-section {
+        padding: 6px 12px;
+      }
+      
+      .tray-container {
+        padding: 5px 8px;
+      }
+      
+      .controls {
+        gap: 4px;
+      }
+      
+      .transition-content h2 {
+        font-size: 34px;
+      }
+      
+      .settings-section {
+        gap: 10px;
+        margin: 10px 0 12px;
+      }
+    }
+    
+    @media (min-width: 600px) {
+      .app {
+        padding: 10px 8px;
+        gap: 8px;
+      }
+      
+      .level-number {
+        font-size: 30px;
+      }
+      
+      .ctrl-btn {
+        font-size: 13px;
+        padding: 14px 8px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bg-layer bg-day">
+    <div class="clouds" id="clouds"></div>
+  </div>
+  <div class="bg-layer bg-night">
+    <div class="stars" id="stars"></div>
+  </div>
+  <div class="bg-layer" id="bubbles"></div>
+  
+  <div class="app">
+    <header class="header">
+      <div class="header-left">
+        <button class="icon-btn" id="restartBtn" aria-label="Restart">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+        </button>
+      </div>
+      <div class="level-display">
+        <div class="level-label">Level</div>
+        <div class="level-number" id="levelNumber">1</div>
+      </div>
+      <div class="header-right">
+        <button class="icon-btn" id="pauseBtn" aria-label="Pause">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="6" y="5" width="4" height="14" rx="1" />
+            <rect x="14" y="5" width="4" height="14" rx="1" />
+          </svg>
+        </button>
+        <button class="icon-btn" id="themeBtn" aria-label="Toggle theme">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4" />
+            <line x1="12" y1="2" x2="12" y2="4" />
+            <line x1="12" y1="20" x2="12" y2="22" />
+            <line x1="4.93" y1="4.93" x2="6.34" y2="6.34" />
+            <line x1="17.66" y1="17.66" x2="19.07" y2="19.07" />
+            <line x1="2" y1="12" x2="4" y2="12" />
+            <line x1="20" y1="12" x2="22" y2="12" />
+            <line x1="4.93" y1="19.07" x2="6.34" y2="17.66" />
+            <line x1="17.66" y1="6.34" x2="19.07" y2="4.93" />
+          </svg>
+          <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" style="display:none;">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+          <svg class="icon-auto" width="18" height="18" viewBox="0 0 24 24" style="display:none;">
+            <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" />
+            <path d="M12 3 A9 9 0 0 0 12 21 Z" fill="currentColor" />
+          </svg>
+        </button>
+      </div>
+    </header>
+    
+    <div class="progress-section">
+      <div class="progress-info">
+        <span>Progress</span>
+        <span class="progress-value" id="progressText">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+    
+    <div class="tray-container">
+      <div class="tray-header">
+        <div class="tray-label">Pieces to Place</div>
+        <div class="tray-count" id="trayCount">0 left</div>
+      </div>
+      <div class="tray" id="tray"></div>
+    </div>
+    
+    <div class="board-wrapper">
+      <div class="board" id="board">
+        <div class="board-grid" id="boardGrid"></div>
+        <div class="loader" id="loader">
+          <div class="spinner"></div>
+          <div class="loader-text">Loading puzzle</div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="controls">
+      <button class="ctrl-btn" id="hintBtn">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M9 21h6v-1H9v1zm3-19C8.13 2 5 5.13 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.87-3.13-7-7-7z" />
+        </svg>
+        Hint
+      </button>
+      <button class="ctrl-btn" id="shuffleBtn">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="16 3 21 3 21 8" />
+          <line x1="4" y1="20" x2="21" y2="3" />
+          <polyline points="21 16 21 21 16 21" />
+          <line x1="15" y1="15" x2="21" y2="21" />
+          <line x1="4" y1="4" x2="9" y2="9" />
+        </svg>
+        Shuffle
+      </button>
+      <button class="ctrl-btn primary" id="nextBtn">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+          <polygon points="5,3 19,12 5,21" />
+        </svg>
+        Next
+      </button>
+    </div>
+  </div>
+  
+  <!-- Pause / Settings Modal -->
+  <div class="modal-overlay" id="pauseModal">
+    <div class="modal">
+      <div class="modal-title">Paused</div>
+      <div class="modal-sub">Settings & game menu</div>
+      
+      <div class="settings-section">
+        <div class="setting-row">
+          <div class="setting-label">
+            Rotating Pieces
+            <span class="setting-note" id="rotatingNote">Unlocks at Level 30</span>
+          </div>
+          <div class="toggle" id="rotatingToggle"></div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">Sound</div>
+          <div class="toggle" id="soundToggle"></div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label">Haptic Feedback</div>
+          <div class="toggle" id="hapticToggle"></div>
+        </div>
+      </div>
+      
+      <button class="modal-btn primary" id="resumeBtn">Resume</button>
+      <button class="modal-btn secondary" id="restartFromPauseBtn">Restart Level</button>
+    </div>
+  </div>
+  
+  <!-- Complete Modal -->
+  <div class="modal-overlay" id="completeModal">
+    <div class="modal">
+      <div class="complete-stars">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+        </svg>
+        <svg viewBox="0 0 24 24">
+          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+        </svg>
+        <svg viewBox="0 0 24 24">
+          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
+        </svg>
+      </div>
+      <div class="modal-title">Solved!</div>
+      <div class="modal-sub" id="completeSub">Beautiful work. Ready for the next puzzle?</div>
+      <button class="modal-btn primary" id="continueBtn">Continue</button>
+    </div>
+  </div>
+  
+  <div class="transition-overlay" id="transitionOverlay">
+    <div class="transition-content">
+      <h2 id="transitionText">Level 2</h2>
+      <p>Loading new puzzle</p>
+    </div>
+  </div>
+  
+  <canvas id="confettiCanvas"></canvas>
+  <div class="toast" id="toast"></div>
+  
+  <script>
+    // =================== STATE ===================
+    const state = {
+      level: 1,
+      imageSeed: null,
+      imageUrl: null,
+      cols: 3,
+      rows: 4,
+      pieces: [],
+      trayOrder: [],
+      selectedPieceId: null,
+      isPaused: false,
+      isAnimating: false,
+      audioCtx: null,
+      hintUsedThisLevel: 0,
+      themePref: 'auto', // 'auto' | 'light' | 'dark'
+      rotatingPref: 'off',
+      soundPref: 'on',
+      hapticPref: 'on',
+      rotatingUnlocked: false,
+    };
+    
+    const IMG_W = 800;
+    const IMG_H = 1100;
+    // =================== UTILITIES ===================
+    const $ = (id) => document.getElementById(id);
+    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+    const rand = (min, max) => Math.random() * (max - min) + min;
+    
+    function getGridForLevel(level) {
+      if (level <= 5) return { cols: 3, rows: 4 };
+      if (level <= 15) return { cols: 4, rows: 5 };
+      if (level <= 29) return { cols: 5, rows: 6 };
+      return { cols: 6, rows: 8 };
+    }
+    
+    function getRemoveRatio(level) {
+      if (level <= 5) return 0.45;
+      if (level <= 15) return 0.5;
+      if (level <= 29) return 0.5;
+      return 0.55;
+    }
+    
+    function getPieceAspectRatio() {
+      return (IMG_W * state.rows) / (IMG_H * state.cols);
+    }
+    
+    function isRotatingAvailable() { return state.level >= 30; }
+    
+    function isRotatingEnabled() { return isRotatingAvailable() && state.rotatingPref === 'on'; }
+    
+    function isSoundEnabled() { return state.soundPref !== 'off'; }
+    
+    function isHapticEnabled() { return state.hapticPref !== 'off'; }
+    
+    // =================== STORAGE ===================
+    function loadProgress() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('jigsawArt_progress') || '{}');
+        state.level = saved.level || 1;
+        state.themePref = saved.themePref || 'auto';
+        state.rotatingPref = saved.rotatingPref || 'off';
+        state.soundPref = saved.soundPref !== undefined ? saved.soundPref : 'on';
+        state.hapticPref = saved.hapticPref !== undefined ? saved.hapticPref : 'on';
+        state.rotatingUnlocked = saved.rotatingUnlocked || false;
+      } catch (e) {}
+    }
+    
+    function saveProgress() {
+      try {
+        localStorage.setItem('jigsawArt_progress', JSON.stringify({
+          level: state.level,
+          themePref: state.themePref,
+          rotatingPref: state.rotatingPref,
+          soundPref: state.soundPref,
+          hapticPref: state.hapticPref,
+          rotatingUnlocked: state.rotatingUnlocked,
+        }));
+      } catch (e) {}
+    }
+    
+    // =================== THEME ===================
+    function getAutoTheme() {
+      const h = new Date().getHours();
+      return (h >= 6 && h < 18) ? 'day' : 'night';
+    }
+    
+    function applyTheme() {
+      let actual;
+      if (state.themePref === 'auto') {
+        actual = getAutoTheme();
+      } else if (state.themePref === 'light') {
+        actual = 'day';
+      } else if (state.themePref === 'dark') {
+        actual = 'night';
+      }
+      document.documentElement.dataset.theme = actual;
+      updateThemeIcon();
+    }
+    
+    function updateThemeIcon() {
+      const sun = document.querySelector('.icon-sun');
+      const moon = document.querySelector('.icon-moon');
+      const auto = document.querySelector('.icon-auto');
+      sun.style.display = state.themePref === 'light' ? '' : 'none';
+      moon.style.display = state.themePref === 'dark' ? '' : 'none';
+      auto.style.display = state.themePref === 'auto' ? '' : 'none';
+    }
+    
+    function cycleTheme() {
+      // auto → light → dark → auto
+      if (state.themePref === 'auto') state.themePref = 'light';
+      else if (state.themePref === 'light') state.themePref = 'dark';
+      else state.themePref = 'auto';
+      applyTheme();
+      saveProgress();
+    }
+    
+    setInterval(() => {
+      if (state.themePref === 'auto') applyTheme();
+    }, 60000);
+    
+    // =================== HAPTICS ===================
+    function vibrate(pattern) {
+      if (!isHapticEnabled()) return;
+      if (navigator.vibrate) {
+        try { navigator.vibrate(pattern); } catch (e) {}
+      }
+    }
+    
+    // =================== AUDIO ===================
+    function initAudio() {
+      if (!state.audioCtx) {
+        try { state.audioCtx = new(window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+      }
+      if (state.audioCtx && state.audioCtx.state === 'suspended') state.audioCtx.resume();
+    }
+    
+    function playTone(freq, duration, type = 'sine', volume = 0.15) {
+      if (!isSoundEnabled() || !state.audioCtx) return;
+      try {
+        const osc = state.audioCtx.createOscillator();
+        const gain = state.audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, state.audioCtx.currentTime);
+        gain.gain.setValueAtTime(0, state.audioCtx.currentTime);
+        gain.gain.linearRampToValueAtTime(volume, state.audioCtx.currentTime + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, state.audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(state.audioCtx.destination);
+        osc.start();
+        osc.stop(state.audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+    
+    function playClick() { playTone(800, 0.06, 'triangle', 0.12); }
+    
+    function playRotate() {
+      playTone(520, 0.08, 'sine', 0.14);
+      setTimeout(() => playTone(680, 0.06, 'sine', 0.1), 50);
+    }
+    
+    function playSnap() {
+      playTone(880, 0.08, 'sine', 0.18);
+      setTimeout(() => playTone(1320, 0.12, 'sine', 0.15), 40);
+    }
+    
+    function playError() {
+      playTone(180, 0.15, 'sawtooth', 0.12);
+      setTimeout(() => playTone(140, 0.15, 'sawtooth', 0.1), 80);
+    }
+    
+    function playSuccess() {
+      const notes = [523, 659, 784, 988, 1047];
+      notes.forEach((n, i) => setTimeout(() => playTone(n, 0.28, 'triangle', 0.18), i * 110));
+    }
+    
+    // =================== IMAGE LOADING ===================
+    function loadImage(seed) {
+      return new Promise((resolve, reject) => {
+        const url = `https://picsum.photos/seed/${seed}/${IMG_W}/${IMG_H}.jpg`;
+        const img = new Image();
+        const timeout = setTimeout(() => {
+          img.src = '';
+          reject(new Error('Timeout'));
+        }, 12000);
+        img.onload = () => {
+          clearTimeout(timeout);
+          resolve({ img, url });
+        };
+        img.onerror = () => {
+          clearTimeout(timeout);
+          reject(new Error('Failed'));
+        };
+        img.src = url;
+      });
+    }
+    
+    // =================== BACKGROUND DECORATIONS ===================
+    function createStars() {
+      const c = $('stars');
+      for (let i = 0; i < 45; i++) {
+        const s = document.createElement('div');
+        s.className = 'star';
+        const sz = rand(1, 2.8);
+        s.style.width = sz + 'px';
+        s.style.height = sz + 'px';
+        s.style.left = rand(0, 100) + '%';
+        s.style.top = rand(0, 100) + '%';
+        s.style.animationDuration = rand(2, 5) + 's';
+        s.style.animationDelay = rand(0, 3) + 's';
+        c.appendChild(s);
+      }
+    }
+    
+    function createClouds() {
+      const c = $('clouds');
+      for (let i = 0; i < 5; i++) {
+        const cl = document.createElement('div');
+        cl.className = 'cloud';
+        const sz = rand(100, 220);
+        cl.style.width = sz + 'px';
+        cl.style.height = sz * 0.45 + 'px';
+        cl.style.top = rand(3, 45) + '%';
+        cl.style.animationDuration = rand(35, 70) + 's';
+        cl.style.animationDelay = -rand(0, 35) + 's';
+        c.appendChild(cl);
+      }
+    }
+    
+    function createBubbles() {
+      const c = $('bubbles');
+      c.style.position = 'fixed';
+      c.style.inset = '0';
+      c.style.overflow = 'hidden';
+      c.style.pointerEvents = 'none';
+      c.style.zIndex = '0';
+      for (let i = 0; i < 8; i++) {
+        const b = document.createElement('div');
+        b.className = 'bubble';
+        const sz = rand(20, 70);
+        b.style.width = sz + 'px';
+        b.style.height = sz + 'px';
+        b.style.left = rand(0, 100) + '%';
+        b.style.animationDuration = rand(16, 26) + 's';
+        b.style.animationDelay = rand(0, 18) + 's';
+        c.appendChild(b);
+      }
+    }
+    
+    // =================== GAME LOGIC ===================
+    function generatePieces() {
+      const { cols, rows } = state;
+      const rotating = isRotatingEnabled();
+      const pieces = [];
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+          pieces.push({ id: `${row}-${col}`, row, col, location: 'board', rotation: 0 });
+        }
+      }
+      
+      const total = pieces.length;
+      const numToRemove = Math.max(4, Math.floor(total * getRemoveRatio(state.level)));
+      const shuffled = [...pieces];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      for (let i = 0; i < numToRemove; i++) {
+        shuffled[i].location = 'tray';
+        if (rotating) {
+          shuffled[i].rotation = [90, 180, 270][Math.floor(Math.random() * 3)];
+        }
+      }
+      
+      state.pieces = pieces;
+      state.trayOrder = pieces.filter(p => p.location === 'tray').map(p => p.id);
+      for (let i = state.trayOrder.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [state.trayOrder[i], state.trayOrder[j]] = [state.trayOrder[j], state.trayOrder[i]];
+      }
+    }
+    
+    // =================== RENDERING ===================
+    function calculateBoardSize() {
+      const wrapper = document.querySelector('.board-wrapper');
+      const wrapperW = Math.max(100, wrapper.clientWidth - 4);
+      const wrapperH = Math.max(100, wrapper.clientHeight - 4);
+      const aspectRatio = IMG_W / IMG_H;
+      
+      const maxW = Math.min(wrapperW * 0.97, 590);
+      let boardW = maxW;
+      let boardH = boardW / aspectRatio;
+      
+      if (boardH > wrapperH) {
+        boardH = wrapperH;
+        boardW = boardH * aspectRatio;
+      }
+      
+      const gridW = Math.max(50, boardW - 10);
+      const gridH = Math.max(50, boardH - 10);
+      return { boardW, boardH, gridW, gridH };
+    }
+    
+    function renderBoard() {
+      const board = $('board');
+      const grid = $('boardGrid');
+      const { cols, rows } = state;
+      const { boardW, boardH, gridW, gridH } = calculateBoardSize();
+      
+      board.style.width = boardW + 'px';
+      board.style.height = boardH + 'px';
+      grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+      grid.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
+      grid.style.width = gridW + 'px';
+      grid.style.height = gridH + 'px';
+      
+      const pieceW = gridW / cols;
+      const pieceH = gridH / rows;
+      
+      grid.innerHTML = '';
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+          const slot = document.createElement('div');
+          slot.className = 'slot';
+          slot.dataset.row = row;
+          slot.dataset.col = col;
+          const piece = state.pieces.find(p => p.row === row && p.col === col);
+          if (piece && piece.location === 'board') {
+            slot.classList.add('filled');
+            slot.style.backgroundImage = `url(${state.imageUrl})`;
+            slot.style.backgroundSize = `${gridW}px ${gridH}px`;
+            slot.style.backgroundPosition = `-${col * pieceW}px -${row * pieceH}px`;
+          } else {
+            slot.classList.add('empty');
+          }
+          slot.addEventListener('click', () => onSlotClick(slot, row, col));
+          grid.appendChild(slot);
+        }
+      }
+      updateTargetableSlots();
+      updateProgress();
+    }
+    
+    function renderTray() {
+      const tray = $('tray');
+      tray.innerHTML = '';
+      const trayPieces = state.trayOrder
+        .map(id => state.pieces.find(p => p.id === id))
+        .filter(p => p && p.location === 'tray');
+      
+      $('trayCount').textContent = `${trayPieces.length} left`;
+      
+      if (trayPieces.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'tray-empty';
+        empty.textContent = 'All pieces placed!';
+        tray.appendChild(empty);
+        return;
+      }
+      
+      const rotating = isRotatingEnabled();
+      const baseW = 68;
+      const baseH = Math.max(44, Math.round(baseW / getPieceAspectRatio()));
+      const wrapperSize = Math.max(baseW, baseH) + 6;
+      const bgW = baseW * state.cols;
+      const bgH = baseH * state.rows;
+      
+      trayPieces.forEach(piece => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'tray-piece';
+        wrapper.dataset.pieceId = piece.id;
+        wrapper.style.width = wrapperSize + 'px';
+        wrapper.style.height = wrapperSize + 'px';
+        
+        const inner = document.createElement('div');
+        inner.className = 'piece-inner';
+        inner.style.width = baseW + 'px';
+        inner.style.height = baseH + 'px';
+        inner.style.backgroundImage = `url(${state.imageUrl})`;
+        inner.style.backgroundSize = `${bgW}px ${bgH}px`;
+        inner.style.backgroundPosition = `-${piece.col * baseW}px -${piece.row * baseH}px`;
+        inner.style.transform = `translate(-50%, -50%) rotate(${piece.rotation}deg)`;
+        wrapper.appendChild(inner);
+        
+        if (rotating && piece.rotation !== 0) {
+          const badge = document.createElement('div');
+          badge.className = 'rotation-badge';
+          badge.innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.65 6.35A7.95 7.95 0 0012 4a8 8 0 108 8h-2a6 6 0 11-6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>`;
+          wrapper.appendChild(badge);
+        }
+        
+        if (piece.id === state.selectedPieceId) wrapper.classList.add('selected');
+        wrapper.addEventListener('click', () => onTrayPieceClick(piece));
+        tray.appendChild(wrapper);
+      });
+    }
+    
+    function updateTargetableSlots() {
+      document.querySelectorAll('.slot.empty').forEach(s => {
+        s.classList.remove('targetable');
+        if (state.selectedPieceId && !s.classList.contains('hint-target')) {
+          s.classList.add('targetable');
+        }
+      });
+    }
+    
+    function updateProgress() {
+      const total = state.pieces.length;
+      const placed = state.pieces.filter(p => p.location === 'board').length;
+      const pct = Math.round((placed / total) * 100);
+      $('progressFill').style.width = pct + '%';
+      $('progressText').textContent = pct + '%';
+    }
+    
+    // =================== INTERACTIONS ===================
+    function onTrayPieceClick(piece) {
+      initAudio();
+      if (state.isAnimating || state.isPaused) return;
+      if (piece.location !== 'tray') return;
+      
+      if (isRotatingEnabled()) {
+        piece.rotation = (piece.rotation + 90) % 360;
+        state.selectedPieceId = piece.id;
+        playRotate();
+        vibrate(12);
+      } else {
+        if (state.selectedPieceId === piece.id) {
+          state.selectedPieceId = null;
+        } else {
+          state.selectedPieceId = piece.id;
+          vibrate(10);
+        }
+        playClick();
+      }
+      renderTray();
+      updateTargetableSlots();
+    }
+    
+    function onSlotClick(slot, row, col) {
+      if (state.isAnimating || state.isPaused) return;
+      if (!slot.classList.contains('empty')) return;
+      if (!state.selectedPieceId) {
+        showToast('Tap a piece from the tray first');
+        return;
+      }
+      
+      const piece = state.pieces.find(p => p.id === state.selectedPieceId);
+      if (!piece) return;
+      
+      const correctPos = (piece.row === row && piece.col === col);
+      const correctRot = piece.rotation === 0;
+      
+      if (correctPos && correctRot) {
+        placePiece(piece, slot, row, col);
+      } else if (correctPos && !correctRot) {
+        slot.classList.add('shake');
+        playError();
+        vibrate(20);
+        setTimeout(() => slot.classList.remove('shake'), 500);
+        showToast('Rotate the piece to match');
+      } else {
+        slot.classList.add('shake');
+        playError();
+        vibrate(20);
+        setTimeout(() => slot.classList.remove('shake'), 500);
+        if (!isRotatingEnabled()) {
+          state.selectedPieceId = null;
+          renderTray();
+          updateTargetableSlots();
+        }
+      }
+    }
+    
+    function placePiece(piece, slot, row, col) {
+      state.isAnimating = true;
+      piece.location = 'board';
+      piece.rotation = 0;
+      state.selectedPieceId = null;
+      
+      const grid = $('boardGrid');
+      const gridRect = grid.getBoundingClientRect();
+      const pieceW = gridRect.width / state.cols;
+      const pieceH = gridRect.height / state.rows;
+      
+      slot.classList.remove('empty', 'targetable', 'hint-target');
+      slot.classList.add('filled');
+      slot.style.backgroundImage = `url(${state.imageUrl})`;
+      slot.style.backgroundSize = `${gridRect.width}px ${gridRect.height}px`;
+      slot.style.backgroundPosition = `-${col * pieceW}px -${row * pieceH}px`;
+      
+      playSnap();
+      vibrate([10, 25, 15]);
+      
+      setTimeout(() => {
+        state.isAnimating = false;
+        renderTray();
+        updateProgress();
+        if (state.pieces.every(p => p.location === 'board')) {
+          setTimeout(onComplete, 350);
+        }
+      }, 250);
+    }
+    
+    // =================== COMPLETION ===================
+    function onComplete() {
+      playSuccess();
+      vibrate([20, 40, 30, 40, 80]);
+      launchConfetti();
+      setTimeout(() => $('completeModal').classList.add('active'), 900);
+    }
+    
+    // =================== CONFETTI ===================
+    function launchConfetti() {
+      const canvas = $('confettiCanvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      
+      const colors = ['#ff7e3d', '#ffd93d', '#4ade80', '#4facfe', '#ff5b6b', '#ffffff', '#00f2fe'];
+      const particles = [];
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      
+      for (let i = 0; i < 180; i++) {
+        const angle = (Math.PI * 2 * i) / 180 + rand(-0.3, 0.3);
+        const speed = rand(8, 19);
+        particles.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 4,
+          gravity: 0.4,
+          size: rand(5, 12),
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: rand(0, 360),
+          rotationSpeed: rand(-14, 14),
+          life: 1,
+          decay: rand(0.005, 0.012),
+          shape: Math.random() > 0.5 ? 'rect' : 'circle',
+        });
+      }
+      
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        particles.forEach(p => {
+          if (p.life <= 0) return;
+          alive = true;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += p.gravity;
+          p.vx *= 0.99;
+          p.rotation += p.rotationSpeed;
+          p.life -= p.decay;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rotation * Math.PI / 180);
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.color;
+          if (p.shape === 'rect') {
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.5);
+          } else {
+            ctx.beginPath();
+            ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        });
+        if (alive) requestAnimationFrame(animate);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      animate();
+    }
+    
+    // =================== HINT ===================
+    function useHint() {
+      if (state.isAnimating || state.isPaused) return;
+      const unplaced = state.pieces.filter(p => p.location === 'tray');
+      if (unplaced.length === 0) { showToast('No pieces left to hint'); return; }
+      
+      const piece = unplaced[Math.floor(Math.random() * unplaced.length)];
+      state.selectedPieceId = piece.id;
+      if (isRotatingEnabled() && piece.rotation !== 0) {
+        piece.rotation = 0;
+      }
+      state.hintUsedThisLevel++;
+      playClick();
+      
+      renderTray();
+      document.querySelectorAll('.slot.empty').forEach(s => s.classList.remove('targetable', 'hint-target'));
+      
+      setTimeout(() => {
+        const trayEl = document.querySelector(`[data-piece-id="${piece.id}"]`);
+        if (trayEl) {
+          trayEl.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+          trayEl.classList.add('hint-glow');
+          setTimeout(() => trayEl.classList.remove('hint-glow'), 2400);
+        }
+        const slot = document.querySelector(`[data-row="${piece.row}"][data-col="${piece.col}"]`);
+        if (slot && slot.classList.contains('empty')) {
+          slot.classList.add('hint-target');
+          setTimeout(() => {
+            slot.classList.remove('hint-target');
+            if (state.selectedPieceId === piece.id) updateTargetableSlots();
+          }, 3000);
+        }
+      }, 100);
+      showToast('Hint: match the glowing piece to the green slot');
+    }
+    
+    // =================== SHUFFLE ===================
+    function shuffleTray() {
+      if (state.isAnimating || state.isPaused) return;
+      if (state.trayOrder.length < 2) { showToast('Need at least 2 pieces to shuffle'); return; }
+      for (let i = state.trayOrder.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [state.trayOrder[i], state.trayOrder[j]] = [state.trayOrder[j], state.trayOrder[i]];
+      }
+      renderTray();
+      playClick();
+      showToast('Pieces shuffled');
+    }
+    
+    // =================== LEVEL MANAGEMENT ===================
+    async function startLevel(level) {
+      state.level = level;
+      state.selectedPieceId = null;
+      state.hintUsedThisLevel = 0;
+      state.isAnimating = false;
+      state.isPaused = false;
+      
+      $('levelNumber').textContent = level;
+      showLoader();
+      
+      if (level >= 30 && !state.rotatingUnlocked) {
+        state.rotatingUnlocked = true;
+        if (state.rotatingPref === 'off') {
+          state.rotatingPref = 'on';
+          setTimeout(() => showToast('Rotating Pieces mode unlocked! Tap pieces to rotate.'), 1500);
+        }
+        saveProgress();
+      }
+      
+      const grid = getGridForLevel(level);
+      state.cols = grid.cols;
+      state.rows = grid.rows;
+      let loaded = false;
+      for (let attempt = 0; attempt < 3 && !loaded; attempt++) {
+        try {
+          const seed = Math.random().toString(36).substring(2, 12);
+          const { url } = await loadImage(seed);
+          state.imageSeed = seed;
+          state.imageUrl = url;
+          loaded = true;
+        } catch (e) {
+          await sleep(600);
+        }
+      }
+      
+      if (!loaded) {
+        showToast('Connection issue. Retrying...');
+        await sleep(1000);
+        return startLevel(level);
+      }
+      
+      generatePieces();
+      renderBoard();
+      renderTray();
+      hideLoader();
+      saveProgress();
+      updateSettingsUI();
+    }
+    
+    async function nextLevel() {
+      const next = state.level + 1;
+      showTransition(`Level ${next}`);
+      await sleep(800);
+      $('completeModal').classList.remove('active');
+      await startLevel(next);
+      await sleep(400);
+      hideTransition();
+    }
+    
+    function restartLevel() {
+      $('pauseModal').classList.remove('active');
+      state.isPaused = false;
+      startLevel(state.level);
+    }
+    
+    // =================== SETTINGS UI ===================
+    function updateSettingsUI() {
+      const rotToggle = $('rotatingToggle');
+      rotToggle.classList.toggle('on', state.rotatingPref === 'on');
+      const rotAvail = isRotatingAvailable();
+      rotToggle.classList.toggle('disabled', !rotAvail);
+      $('rotatingNote').style.display = rotAvail ? 'none' : '';
+      $('soundToggle').classList.toggle('on', isSoundEnabled());
+      $('hapticToggle').classList.toggle('on', isHapticEnabled());
+    }
+    
+    function setRotatingPref(pref) {
+      if (pref === 'on' && !isRotatingAvailable()) return;
+      state.rotatingPref = pref;
+      state.pieces.forEach(p => {
+        if (p.location === 'tray') {
+          if (pref === 'on') {
+            if (p.rotation === 0) p.rotation = [90, 180, 270][Math.floor(Math.random() * 3)];
+          } else {
+            p.rotation = 0;
+          }
+        }
+      });
+      state.selectedPieceId = null;
+      renderTray();
+      updateTargetableSlots();
+      saveProgress();
+      updateSettingsUI();
+      playClick();
+    }
+    
+    function setSoundPref(pref) {
+      state.soundPref = pref;
+      saveProgress();
+      updateSettingsUI();
+      if (pref === 'on') playClick();
+    }
+    
+    function setHapticPref(pref) {
+      state.hapticPref = pref;
+      saveProgress();
+      updateSettingsUI();
+      if (pref === 'on') vibrate(15);
+    }
+    // =================== UI HELPERS ===================
+    function showLoader() { $('loader').classList.remove('hidden'); }
+    
+    function hideLoader() { $('loader').classList.add('hidden'); }
+    
+    function showTransition(text) {
+      $('transitionText').textContent = text;
+      $('transitionOverlay').classList.add('active');
+      const h2 = $('transitionText');
+      h2.style.animation = 'none';
+      void h2.offsetWidth;
+      h2.style.animation = '';
+    }
+    
+    function hideTransition() { $('transitionOverlay').classList.remove('active'); }
+    
+    let toastTimer;
+    
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+    
+    function togglePause() {
+      if (state.isAnimating) return;
+      state.isPaused = !state.isPaused;
+      if (state.isPaused) {
+        updateSettingsUI();
+        $('pauseModal').classList.add('active');
+      } else {
+        $('pauseModal').classList.remove('active');
+      }
+    }
+    
+    // =================== EVENT LISTENERS ===================
+    function setupEventListeners() {
+      $('restartBtn').addEventListener('click', () => {
+        initAudio();
+        playClick();
+        restartLevel();
+      });
+      $('pauseBtn').addEventListener('click', () => {
+        initAudio();
+        playClick();
+        togglePause();
+      });
+      $('themeBtn').addEventListener('click', () => {
+        initAudio();
+        playClick();
+        cycleTheme();
+      });
+      $('hintBtn').addEventListener('click', () => {
+        initAudio();
+        useHint();
+      });
+      $('shuffleBtn').addEventListener('click', () => {
+        initAudio();
+        shuffleTray();
+      });
+      $('nextBtn').addEventListener('click', () => {
+        initAudio();
+        playClick();
+        nextLevel();
+      });
+      $('resumeBtn').addEventListener('click', () => {
+        initAudio();
+        playClick();
+        togglePause();
+      });
+      $('restartFromPauseBtn').addEventListener('click', () => {
+        initAudio();
+        playClick();
+        restartLevel();
+      });
+      $('continueBtn').addEventListener('click', () => {
+        initAudio();
+        playClick();
+        nextLevel();
+      });
+      
+      $('rotatingToggle').addEventListener('click', () => {
+        initAudio();
+        if ($('rotatingToggle').classList.contains('disabled')) { showToast('Unlocks at Level 30'); return; }
+        setRotatingPref(state.rotatingPref === 'on' ? 'off' : 'on');
+      });
+      $('soundToggle').addEventListener('click', () => {
+        initAudio();
+        setSoundPref(state.soundPref === 'on' ? 'off' : 'on');
+      });
+      $('hapticToggle').addEventListener('click', () => {
+        initAudio();
+        setHapticPref(state.hapticPref === 'on' ? 'off' : 'on');
+      });
+      
+      let resizeTimer;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          if (state.imageUrl) {
+            renderBoard();
+            renderTray();
+          }
+          const canvas = $('confettiCanvas');
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+        }, 150);
+      });
+      
+      document.addEventListener('touchmove', (e) => {
+        if (e.target.closest('.tray') || e.target.closest('.modal')) return;
+        e.preventDefault();
+      }, { passive: false });
+      
+      document.addEventListener('touchstart', () => initAudio(), { once: true });
+      document.addEventListener('click', () => initAudio(), { once: true });
+    }
+    
+    // =================== INIT ===================
+    async function init() {
+      loadProgress();
+      applyTheme();
+      createStars();
+      createClouds();
+      createBubbles();
+      setupEventListeners();
+      const canvas = $('confettiCanvas');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      
+      await startLevel(state.level);
+      
+      setTimeout(() => {
+        showToast(state.level >= 30 && state.rotatingPref === 'on' ?
+          'Tap pieces to rotate, then tap the matching slot' :
+          'Tap a piece, then tap its matching spot');
+      }, 1200);
+    }
+    
+    init();
+  </script>
+</body>
+
+</html>
